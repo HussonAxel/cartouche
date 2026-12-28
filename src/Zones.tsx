@@ -11,7 +11,7 @@ type Zone = {
   statut: string;
   niveau?: number;
   vus: { espece: number; nom: string; niveau: number }[];
-  disponibles: string[];
+  disponibles: { image: string; nom: string; connu: boolean; capture: boolean }[];
 };
 type Journal = { actif: boolean; zones: Zone[] };
 
@@ -164,10 +164,28 @@ export function Zones({ run, fermer }: { run: string; fermer: () => void }) {
             </div>
             {zone.disponibles.length ? (
               <>
-                <button aria-expanded={reveler} onClick={() => montrer(!reveler)}>
-                  {reveler ? t("Masquer les espèces") : t("Voir les espèces disponibles")}
-                </button>
-                {reveler && <p>{zone.disponibles.join(" · ")}</p>}
+                <h3>{t("Espèces disponibles")}</h3>
+                {zone.disponibles.some((p) => !p.connu) && (
+                  <button aria-pressed={reveler} onClick={() => montrer(!reveler)}>
+                    {reveler ? t("Masquer les espèces") : t("Voir les espèces disponibles")}
+                  </button>
+                )}
+                <div className="zone-portraits">
+                  {zone.disponibles.map((p) => (
+                    <figure key={p.image} className={p.capture ? "prise" : undefined}>
+                      <img
+                        alt=""
+                        src={p.image}
+                        loading="lazy"
+                        className={p.connu || reveler ? undefined : "ombre"}
+                        onError={(e) => {
+                          e.currentTarget.hidden = true;
+                        }}
+                      />
+                      <figcaption>{p.connu || reveler ? p.nom : "???"}</figcaption>
+                    </figure>
+                  ))}
+                </div>
               </>
             ) : (
               <p>{t("Liste des espèces indisponible pour cette zone.")}</p>

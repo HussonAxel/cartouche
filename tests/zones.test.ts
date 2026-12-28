@@ -31,6 +31,53 @@ function partie() {
 }
 
 describe("Une capture par zone", () => {
+  it("cache les espèces inédites et reconnaît les rencontres de toute la run", () => {
+    const { l, lire } = partie();
+    Object.assign(l, {
+      jeu: "x",
+      disponibles: new Map([["Route 1", new Set([1, 2, 3, 25])]]),
+      rencontres: { 2: { fois: 1 } },
+      lieux: { "Route 3": { 3: [6] } },
+    });
+    Object.assign(l.donnees.especes, { 1: { n: ["Secret"] }, 2: { n: ["Dresseur"] }, 3: { n: ["Sauvage"] } });
+    const { resume } = lire();
+    expect(resume.bilan).toContain("3/4");
+    expect(resume.portraits.map((p: { nom: string | null }) => p.nom)).toEqual([
+      "Dresseur",
+      "Sauvage",
+      "Pikachu",
+      null,
+    ]);
+    expect(JSON.stringify(resume)).not.toContain("Secret");
+    expect(resume.portraits[3].image).toBe("etat://modele/x/1-0-0-0-2d");
+    expect(lire()).toBeUndefined();
+  });
+  it("garde la capture et son niveau en tête même sur une grande route", () => {
+    const { l, lire, prises } = partie();
+    Object.assign(l, {
+      jeu: "platine",
+      disponibles: new Map([["Route 1", new Set([1, 2, 3, 4, 5, 6, 7, 25])]]),
+    });
+    prises.set("Route 1", { etat: "pris", espece: 25, niveau: 12 });
+    const { resume } = lire();
+    expect(resume.rappel).toContain("Pikachu · Niv. 12");
+    expect(resume.portraits).toHaveLength(6);
+    expect(resume.portraits[0]).toMatchObject({ capture: true, nom: "Pikachu" });
+    expect(resume.autres).toBe(2);
+    expect(zones.portraits(l, "Route 1", zones.connues(l))).toHaveLength(8);
+  });
+  it("distingue une table absente des espèces réellement vues et ne révèle pas les œufs", () => {
+    const { l, lire, prises } = partie();
+    expect(lire().resume).toBeUndefined();
+    l.lieu = ["Route 2"];
+    Object.assign(l.lieux, { "Route 2": { 25: [4] } });
+    prises.set("Route 2", { etat: "rate" });
+    const { resume } = lire();
+    expect(resume.bilan).toBe("Pokémon vus");
+    expect(resume.portraits[0].capture).toBe(false);
+    Object.assign(l.vu.equipe[0], { espece: 1, oeuf: true });
+    expect(zones.connues(l).has(1)).toBe(false);
+  });
   it("retrouve le journal après redémarrage et sépare les tentatives", () => {
     const base = fs.mkdtempSync(path.join(os.tmpdir(), "cartouche-zones-"));
     try {

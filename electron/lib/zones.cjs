@@ -42,6 +42,57 @@ function statut(prise, donnees) {
   return prise.etat === "pris" ? t`Déjà capturé · ${pokemon}` : t`À confirmer · ${pokemon}`;
 }
 
+// Le carnet des combats inclut les dresseurs. Une découverte vaut pour toute la run.
+function connues(l) {
+  const ids = new Set(Object.keys(l.rencontres ?? {}).map(Number));
+  for (const lieu of Object.values(l.lieux)) for (const id of Object.keys(lieu)) ids.add(Number(id));
+  for (const p of l.journal.prises.values()) if (p.espece) ids.add(p.espece);
+  for (const p of l.vu?.equipe ?? []) if (!p.oeuf) ids.add(p.espece);
+  return ids;
+}
+
+function portraits(l, cle, vus) {
+  const prise = l.journal.prises.get(cle);
+  const ids = new Set(l.disponibles?.get(cle));
+  for (const id of Object.keys(l.lieux[cle] ?? {})) ids.add(Number(id));
+  if (prise?.espece) ids.add(prise.espece);
+  return [...ids]
+    .map((espece) => {
+      const capture = prise?.etat === "pris" && prise.espece === espece;
+      const forme = capture ? (prise.forme ?? 0) : 0;
+      return {
+        image: `etat://modele/${l.jeu}/${espece}-${forme}-0-0-2d`,
+        nom: nomDe({ espece, forme }, l.donnees) || "n° " + espece,
+        connu: vus.has(espece),
+        capture,
+      };
+    })
+    .sort((a, b) => Number(b.capture) - Number(a.capture) || Number(b.connu) - Number(a.connu));
+}
+
+function arrivee(l, cle) {
+  const prise = l.journal.prises.get(cle);
+  const titre = nom(l.lieu);
+  const rappel = statut(prise, l.donnees) + (prise?.niveau ? ` · ${t("Niv.")} ${prise.niveau}` : "");
+  const message = `${titre} — ${rappel}`;
+  const liste = portraits(l, cle, connues(l));
+  if (!liste.length) return { message };
+  const n = liste.filter((p) => p.connu).length;
+  return {
+    message,
+    resume: {
+      titre,
+      rappel,
+      bilan: l.disponibles?.get(cle)?.size ? t`Espèces connues · ${n}/${liste.length}` : t("Pokémon vus"),
+      // L'annonce ne reçoit jamais les noms cachés. Le menu permet de consulter toute la liste.
+      portraits: liste
+        .slice(0, 6)
+        .map((p) => ({ image: p.image, nom: p.connu ? p.nom : null, capture: p.capture })),
+      autres: Math.max(0, liste.length - 6),
+    },
+  };
+}
+
 function observer(l, sauvage) {
   const {
     journal,
@@ -95,7 +146,7 @@ function observer(l, sauvage) {
   }
   if (!cle || cle === m.ici) return;
   m.ici = cle;
-  return { message: `${nom(lieu)} — ${statut(prises.get(cle), donnees)}` };
+  return arrivee(l, cle);
 }
 
-module.exports = { charger, enregistrer, lieux, disponibilites, observer, nom, statut };
+module.exports = { charger, enregistrer, lieux, disponibilites, connues, portraits, observer, nom, statut };

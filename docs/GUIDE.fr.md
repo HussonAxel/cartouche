@@ -51,6 +51,8 @@ Dans Soleil, Lune, Ultra-Soleil et Ultra-Lune, les boss sont les Pokémon domina
 
 ### Suivre tes captures
 
+Quand le suivi est actif, l’annonce d’entrée montre jusqu’à six espèces. Une silhouette cache chaque espèce encore inconnue dans cette run. Une rencontre sur une autre route ou chez un dresseur suffit pour la voir en couleur. Le Pokémon capturé ici apparaît en premier, encadré de doré, avec son niveau dans le rappel. Le nombre précédé de + indique combien d’autres espèces consulter dans le menu.
+
 Ouvre **Échap → Zones**. La zone actuelle apparaît en premier. Choisis **Toutes les zones** pour parcourir la carte. **Voir les espèces disponibles** révèle les tables sauvages de cette zone quand Cartouche a pu les associer à son nom. Les anciennes runs randomisées peuvent afficher uniquement les Pokémon vus.
 
 Cartouche reconnaît une capture quand le Pokémon rejoint ton équipe. Si le résultat reste à confirmer, notamment après un envoi au PC, choisis le Pokémon et son niveau dans **Pokémon vus**, ou sélectionne **Rencontre ratée** après une fuite ou un K.O. **Rendre la capture disponible** permet de corriger une erreur ou d'ignorer un doublon.

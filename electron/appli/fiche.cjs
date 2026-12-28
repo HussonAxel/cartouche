@@ -160,7 +160,7 @@ async function lireFiche() {
   if (!run.finie && l.journal) {
     const resultat = zones.observer(l, sauvage);
     if (resultat?.sauver) zones.enregistrer(l.fichierZones, l.journal);
-    if (resultat?.message) direEnJeu(resultat.message);
+    if (resultat?.message) direEnJeu(resultat.message, resultat.resume);
   }
   if (l.badges) suivreBadges(run, l);
   noterMeneur(run, vu, l);
@@ -232,6 +232,7 @@ function journalZones(id, action, cle, espece, niveau) {
     } else throw new Souci("Action inconnue.");
     zones.enregistrer(l.fichierZones, l.journal);
   }
+  const connues = zones.connues(l);
   const pokemon = (espece) => suivi.nomDe({ espece }, l.donnees) || "n° " + espece;
   return {
     actif: l.journal.actif,
@@ -247,7 +248,7 @@ function journalZones(id, action, cle, espece, niveau) {
         vus: Object.entries(l.lieux[cle] ?? {}).flatMap(([id, niveaux]) =>
           niveaux.map((niveau) => ({ espece: Number(id), nom: pokemon(id), niveau })),
         ),
-        disponibles: [...(l.disponibles.get(cle) ?? [])].map(pokemon),
+        disponibles: l.disponibles.get(cle)?.size ? zones.portraits(l, cle, connues) : [],
       };
     }),
   };

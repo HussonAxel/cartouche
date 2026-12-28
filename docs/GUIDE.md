@@ -51,6 +51,8 @@ In Sun, Moon, Ultra Sun and Ultra Moon, the bosses are the Totem Pokémon, the K
 
 ### Track your catches
 
+With tracking on, the arrival banner shows up to six species. Silhouettes hide species you have yet to encounter in this run. Seeing one elsewhere or in a trainer battle reveals it in color. Your catch here appears first with a gold outline and its level in the reminder. The + count shows how many more species are listed in the menu.
+
 Open **Esc → Areas**. Your current area comes first. Choose **All areas** to browse the map. **Show available species** reveals wild encounters when Cartouche can match the encounter tables to that area. Older randomized runs may only show Pokémon you have seen.
 
 Cartouche detects a catch when the Pokémon joins your party. If the result needs confirmation, for instance after a transfer to a Box, select the Pokémon and level under **Pokémon seen**. Choose **Missed encounter** after fleeing or knocking it out. Use **Allow another catch** to correct a mistake or skip a duplicate.

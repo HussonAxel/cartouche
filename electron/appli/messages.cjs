@@ -16,7 +16,7 @@ const dire = (texte, genre = "info") => {
 let pastille;
 let cachePastille;
 
-function direEnJeu(texte) {
+function direEnJeu(texte, resume) {
   if (!pastille || pastille.isDestroyed()) {
     pastille = new BrowserWindow({
       width: 460,
@@ -34,19 +34,31 @@ function direEnJeu(texte) {
     pastille.setAlwaysOnTop(true, "screen-saver");
   }
   const { x, y, width } = screen.getDisplayMatching(commun.fen.getBounds()).bounds;
-  pastille.setBounds({ x: x + Math.round((width - 460) / 2), y: y + 14, width: 460, height: 90 });
-  pastille
+  const largeur = Math.min(width, resume ? 620 : 460);
+  const fen = pastille;
+  fen.hide();
+  fen.setBounds({
+    x: x + Math.round((width - largeur) / 2),
+    y: y + 14,
+    width: largeur,
+    height: resume ? 188 : 90,
+  });
+  clearTimeout(cachePastille);
+  fen
     .loadFile(path.join(__dirname, "..", "pastille.html"), {
-      query: { texte: t(texte), theme: reglages().theme },
+      query: { texte: t(texte), theme: reglages().theme, resume: resume ? JSON.stringify(resume) : "" },
     })
     .then(() => {
-      if (pastille && !pastille.isDestroyed()) pastille.showInactive();
+      if (fen.isDestroyed() || fen !== pastille) return;
+      fen.showInactive();
+      cachePastille = setTimeout(
+        () => {
+          if (!fen.isDestroyed()) fen.hide();
+        },
+        resume ? 5200 : 2300,
+      );
     })
     .catch(() => {});
-  clearTimeout(cachePastille);
-  cachePastille = setTimeout(() => {
-    if (pastille && !pastille.isDestroyed()) pastille.hide();
-  }, 2300);
 }
 
 /** Une fenêtre cachée garde environ 60 Mo : elle est recréée à la prochaine partie. */

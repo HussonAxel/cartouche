@@ -37,6 +37,91 @@
         -3px 0 #ff9fd2,
         3px 0 #ff9fd2;
     }
+    .zone {
+      box-sizing: border-box;
+      max-width: calc(100vw - 12px);
+      padding: 10px 16px 12px;
+      border-radius: 16px;
+      font-size: 14px;
+    }
+    .zone.pixel {
+      border-radius: 0;
+    }
+    header,
+    section {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    header {
+      justify-content: space-between;
+    }
+    header strong {
+      font-size: 19px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    header small {
+      white-space: nowrap;
+      opacity: 0.85;
+      font-size: 13px;
+    }
+    p {
+      margin: 2px 0 9px;
+    }
+    section {
+      justify-content: center;
+      gap: 6px;
+    }
+    figure {
+      width: 82px;
+      min-width: 0;
+      margin: 0;
+      text-align: center;
+    }
+    figure span {
+      display: grid;
+      place-items: center;
+      height: 54px;
+      background: #e9e5fc;
+      color: #282539;
+      font-size: 22px;
+      border-radius: 10px;
+    }
+    .console figure span {
+      background: #e1f3f8;
+    }
+    .pixel figure span {
+      background: #ffe5f2;
+      border-radius: 0;
+    }
+    figure.pris span {
+      background: #fff0bc;
+      box-shadow: inset 0 0 0 2px #dfa531;
+    }
+    img {
+      width: 100%;
+      height: 52px;
+      object-fit: contain;
+      image-rendering: pixelated;
+    }
+    .ombre {
+      filter: brightness(0);
+    }
+    figcaption {
+      font-size: 12px;
+      line-height: 18px;
+      margin-top: 2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      div {
+        animation: none;
+      }
+    }
     @keyframes entre {
       from {
         opacity: 0;
@@ -47,7 +132,37 @@
   <div id="t"></div>
   <script>
     const q = new URLSearchParams(location.search);
-    t.textContent = q.get("texte");
-    t.className = q.get("theme");
+    const carte = document.getElementById("t");
+    carte.className = q.get("theme");
+    const zone = JSON.parse(q.get("resume") || "null");
+    function ajouter(parent, balise, texte = "") {
+      const element = document.createElement(balise);
+      element.textContent = texte;
+      parent.append(element);
+      return element;
+    }
+    if (!zone) carte.textContent = q.get("texte");
+    else {
+      carte.classList.add("zone");
+      const entete = ajouter(carte, "header");
+      ajouter(entete, "strong", zone.titre);
+      ajouter(entete, "small", zone.bilan);
+      ajouter(carte, "p", zone.rappel);
+      const ligne = ajouter(carte, "section");
+      for (const p of zone.portraits) {
+        const casePokemon = ajouter(ligne, "figure");
+        if (p.capture) casePokemon.className = "pris";
+        const cadre = ajouter(casePokemon, "span");
+        const image = ajouter(cadre, "img");
+        image.alt = "";
+        if (!p.nom) image.className = "ombre";
+        image.onerror = () => {
+          cadre.textContent = "?";
+        };
+        image.src = p.image;
+        ajouter(casePokemon, "figcaption", p.nom || "???");
+      }
+      if (zone.autres) ajouter(ligne, "strong", "+" + zone.autres);
+    }
   </script>
 </html>
