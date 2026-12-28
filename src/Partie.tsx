@@ -8,6 +8,7 @@ import { agir, chrono, type Etat, type Fiche, type Reglages } from "./pont";
 import { Choix } from "./Choix";
 import { memeImage, ReglagesImage } from "./Graphismes";
 import { nomBouton, premier } from "./navigation";
+import { Zones } from "./Zones";
 import { Starter, Tracker } from "./Tracker";
 
 /** Taille de la page : la fiche se place exactement dans le trou laissé par la fenêtre du jeu. */
@@ -200,6 +201,7 @@ function Menu({
   const j = etat.jeux.find((x) => x.cle === r?.jeu);
   const g = etat.reglages;
   const [n, setN] = useState(() => premierLibre(r?.emplacements ?? []));
+  const [zones, setZones] = useState(false);
   const [parametres, setParametres] = useState(false);
   const [image] = useState(() => `etat://ecran/${Date.now()}`);
   const [vu, setVu] = useState(false);
@@ -246,7 +248,16 @@ function Menu({
           />
         </div>
       )}
-      {!parametres && (
+      {zones && (
+        <Zones
+          run={s.run}
+          fermer={() => {
+            setZones(false);
+            requestAnimationFrame(premier);
+          }}
+        />
+      )}
+      {!parametres && !zones && (
         <div className={"boite" + (r?.regles ? " large-boite" : "")}>
           <div>
             <h2>{r?.finie ? t`${r.nom} est terminée` : r?.nom}</h2>
@@ -277,6 +288,7 @@ function Menu({
                 </button>
               )}
               {!r?.finie && r?.options && <button onClick={relancer}>{t("Nouvelle tentative")}</button>}
+              <button onClick={() => setZones(true)}>{t("Zones")}</button>
               <button data-y={t("Paramètres")} onClick={() => setParametres(true)}>
                 {t("Paramètres")}
               </button>

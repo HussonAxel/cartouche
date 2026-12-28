@@ -43,10 +43,19 @@ In Randomize, "Share a code" copies a code you can send in a message. Your frien
 
 Pick the "Nuzlocke" preset, or turn on these options in "Run rules":
 
+- **One catch per area** reserves the area for the first wild encounter detected. Maps with the same name share a catch. Cartouche warns you when you return or start another wild battle. You can still throw a Ball.
 - **Level caps**: Cartouche shows the level you must not go over before the next boss. It is the level of their strongest Pokémon in your run, even if you raised trainer levels. Once the boss is beaten, press Shift + F2 (or Select + D-pad up) to move to the next one. The game itself blocks nothing.
 - **Strict mode**: no going back.
 
 In Sun, Moon, Ultra Sun and Ultra Moon, the bosses are the Totem Pokémon, the Kahunas and the League.
+
+### Track your catches
+
+Open **Esc → Areas**. Your current area comes first. Choose **All areas** to browse the map. **Show available species** reveals wild encounters when Cartouche can match the encounter tables to that area. Older randomized runs may only show Pokémon you have seen.
+
+Cartouche detects a catch when the Pokémon joins your party. If the result needs confirmation, for instance after a transfer to a Box, select the Pokémon and level under **Pokémon seen**. Choose **Missed encounter** after fleeing or knocking it out. Use **Allow another catch** to correct a mistake or skip a duplicate.
+
+You can turn on tracking in an existing game. Past sightings do not count as catches. Each run has its own journal. Loading an earlier save keeps the journal intact.
 
 ## Play IronMon
 

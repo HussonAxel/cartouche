@@ -149,6 +149,8 @@ function copier(run) {
     [path.join(dossierUser(run.id), "states"), "states"],
     [dossierEtats(run.id), "emplacements"],
     [fiche(run.id), "run.json"],
+    [path.join(dossier(run.id), "captures.json"), "captures.json"],
+    [path.join(dossier(run.id), "lieux.json"), "lieux.json"],
   ])
     if (fs.existsSync(de)) fs.cpSync(de, path.join(vers, a), { recursive: true });
   ecrire(path.join(vers, "copie.json"), { type: "sauvegardes", run: run.id, date: Date.now() });

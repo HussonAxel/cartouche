@@ -1333,6 +1333,14 @@
      "aide": "Pas de chargement en jeu."
     },
     {
+     "id": "capturesZone",
+     "nom": "Une capture par zone",
+     "type": "oui",
+     "defaut": false,
+     "moteur": "regle",
+     "aide": "Signale les zones déjà utilisées sans bloquer les Balls."
+    },
+    {
      "id": "limites",
      "nom": "Limites de niveau",
      "type": "oui",
@@ -1430,6 +1438,7 @@
    "TotemPokemonMod": "SIMILAR_STRENGTH",
    "AllyPokemonMod": "SIMILAR_STRENGTH",
    "strict": true,
+   "capturesZone": true,
    "limites": true
   },
   "hardcore": {

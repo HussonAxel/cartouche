@@ -43,10 +43,19 @@ Dans Randomiser, « Partager un code » copie un code à envoyer par message. To
 
 Prends le préréglage « Nuzlocke », ou active ces options dans « Règles de la run » :
 
+- **Une capture par zone** réserve la zone à la première rencontre sauvage détectée. Les cartes de même nom partagent la même capture. Cartouche te prévient si tu reviens ou si un autre combat sauvage commence. Tu peux toujours lancer une Ball.
 - **Limites de niveau** : Cartouche affiche le niveau à ne pas dépasser avant le prochain boss. C'est celui de son Pokémon le plus fort dans ta run, même si tu as monté le niveau des dresseurs. Une fois le boss battu, appuie sur Maj + F2 (ou Select + croix haut) pour passer au suivant. Le jeu lui-même ne bloque rien.
 - **Mode strict** : pas de retour en arrière.
 
 Dans Soleil, Lune, Ultra-Soleil et Ultra-Lune, les boss sont les Pokémon dominants, les Doyens et la Ligue.
+
+### Suivre tes captures
+
+Ouvre **Échap → Zones**. La zone actuelle apparaît en premier. Choisis **Toutes les zones** pour parcourir la carte. **Voir les espèces disponibles** révèle les tables sauvages de cette zone quand Cartouche a pu les associer à son nom. Les anciennes runs randomisées peuvent afficher uniquement les Pokémon vus.
+
+Cartouche reconnaît une capture quand le Pokémon rejoint ton équipe. Si le résultat reste à confirmer, notamment après un envoi au PC, choisis le Pokémon et son niveau dans **Pokémon vus**, ou sélectionne **Rencontre ratée** après une fuite ou un K.O. **Rendre la capture disponible** permet de corriger une erreur ou d'ignorer un doublon.
+
+Tu peux activer le suivi sur une partie existante. Les anciennes captures ne sont pas déduites des rencontres vues. Le journal est propre à chaque run et ne revient pas en arrière quand tu charges une sauvegarde.
 
 ## Jouer à IronMon
 

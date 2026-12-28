@@ -757,6 +757,52 @@ body:has(.partie) {
   gap: 12px;
   margin-bottom: 26px;
 }
+.pause .zones {
+  width: min(1040px, 100%);
+}
+.zones-entete {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.zones-entete h2 {
+  margin: 0 auto 0 0;
+}
+.zones-corps {
+  display: grid;
+  grid-template-columns: minmax(320px, 4fr) 5fr;
+  gap: 28px;
+  margin-top: 20px;
+}
+.zones-corps h3 {
+  margin: 0 0 8px;
+}
+.zones-corps .commandes {
+  margin: 12px 0;
+  align-items: center;
+}
+.zones-corps p {
+  margin-top: 8px;
+}
+.zones .zone-ligne {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+  gap: 10px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+.zones .zone-ligne[aria-pressed="true"] {
+  box-shadow: inset 4px 0 currentColor;
+}
+@media (max-width: 840px) {
+  .zones-corps {
+    grid-template-columns: 1fr;
+  }
+}
 .depart {
   margin-top: 20px;
 }

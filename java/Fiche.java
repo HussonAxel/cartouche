@@ -57,6 +57,26 @@ final class Fiche {
     }
     private static void poser(List<String> l, int i, String s) { while (l.size() <= i) l.add(""); l.set(i, s); }
 
+    // Après randomisation, regroupe les créneaux et saisons de chaque table sauvage.
+    // Les anciennes fiches restent utilisables même sans cette section facultative.
+    private static String sauvages(RomHandler rh) {
+        try {
+            var tables = new java.util.TreeMap<String, java.util.Set<Integer>>();
+            for (var zone : rh.getEncounters(rh.hasTimeBasedEncounters())) {
+                String lieu = zone.getDisplayName();
+                if (lieu == null || lieu.isBlank()) continue;
+                var ids = tables.computeIfAbsent(lieu, k -> new java.util.TreeSet<>());
+                for (var rencontre : zone) ids.add(rencontre.getSpecies().getBaseNumber());
+            }
+            var json = new java.util.StringJoiner(",", "{", "}");
+            tables.forEach((nom, ids) -> json.add(txt(nom) + ":" + ids));
+            return json.toString();
+        } catch (RuntimeException e) {
+            System.err.println("Tables sauvages indisponibles : " + e.getMessage());
+            return "{}";
+        }
+    }
+
     static void ecrire(RomHandler rh, String famille, String sortie) throws Exception {
         Places p = PLACES.get(famille); List<List<String>> noms = p == null ? nomsDs(rh) : noms3ds(rh, p);
         try (PrintStream o = new PrintStream(sortie, "UTF-8")) {
@@ -85,7 +105,7 @@ final class Fiche {
             o.print("],\"starters\":["); suite = false;
             for (Species s : rh.getStarters()) { o.print((suite ? "," : "") + txt(s.getFormeNumber() == 0 ? "" + s.getBaseNumber() : s.getBaseNumber() + "-" + s.getFormeNumber())); suite = true; }
             if (p == null) { o.print("],\"objets\":["); suite = false; for (Item i : rh.getItems()) { o.print((suite ? "," : "") + txt(i == null ? "" : i.getName())); suite = true; } }
-            o.print("]}\n");
+            o.print("],\"sauvages\":" + sauvages(rh) + "}\n");
         }
     }
 }

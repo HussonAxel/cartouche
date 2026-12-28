@@ -5,11 +5,12 @@ const runs = require("../lib/runs.cjs");
 const rom = require("../lib/rom.cjs");
 const chemins = require("../lib/chemins.cjs");
 const fvx = require("../lib/fvx.cjs");
+const zones = require("../lib/zones.cjs");
 const suivi = require("../lib/suivi.cjs");
 const session = require("../lib/session.cjs");
 const objets = require("../lib/objets.cjs");
 const langue = require("../lib/langue.cjs");
-const { lire, ecrire } = require("../lib/util.cjs");
+const { lire, ecrire, Souci } = require("../lib/util.cjs");
 const { generation } = require("../lib/familles.cjs");
 const { t } = require("../lib/langue.cjs");
 const { jeu } = require("./jeux.cjs");
@@ -26,7 +27,7 @@ async function donneesDe(run) {
   const f = path.join(runs.dossier(run.id), "fiche.json");
   const famille = rom.famille(run.jeu);
   if (run.options && fs.existsSync(f)) return { donnees: lire(f, null), sur: true };
-  const o = path.join(chemins.commun, `fiche-${famille}.json`);
+  const o = path.join(chemins.commun, `fiche-zones-${run.jeu}.json`);
   await fvx.ficheOrigine(jeu(run.jeu).chemin, famille, o);
   // Une run créée avant la 1.3.0 n'a pas sa fiche : on garde les noms, et on tait ce qui a pu changer.
   return { donnees: lire(o, null), sur: !run.options };
@@ -111,10 +112,17 @@ async function lireFiche() {
       carte: path.join(runs.dossier(run.id), "lieux.json"),
       lieux: lire(path.join(runs.dossier(run.id), "lieux.json"), {}),
     });
+    l.fichierZones = path.join(runs.dossier(run.id), "captures.json");
+    l.journal = zones.charger(l.fichierZones, !!run.options?.capturesZone);
+    l.zone = {};
     // La fiche n'attend pas les noms de lieux.
     fvx
       .lieux(jeu(run.jeu).chemin, l.famille, path.join(chemins.commun, `cartes-${run.jeu}.json`))
-      .then((noms) => (l.noms = noms))
+      .then((noms) => {
+        l.noms = noms;
+        l.cartes = zones.lieux(noms);
+        l.disponibles = zones.disponibilites(l.cartes, l.sur ? l.donnees?.sauvages : null);
+      })
       .catch((e) => console.error("Lieux :", e.message));
   }
   const l = lecture;
@@ -149,6 +157,11 @@ async function lireFiche() {
   if (suivi.noterLieu(l.lieux, l.lieu?.[0], combat, sauvage, l.m)) ecrire(l.carte, l.lieux);
   montrerFiche(l);
   const run = runs.obtenir(c.run);
+  if (!run.finie && l.journal) {
+    const resultat = zones.observer(l, sauvage);
+    if (resultat?.sauver) zones.enregistrer(l.fichierZones, l.journal);
+    if (resultat?.message) direEnJeu(resultat.message);
+  }
   if (l.badges) suivreBadges(run, l);
   noterMeneur(run, vu, l);
   // Une run perdue ne compte plus rien : le jeu soigne l'équipe tout seul après une défaite.
@@ -199,4 +212,45 @@ async function tourFiche(pid) {
   if (!session.courante()) lecture = null;
 }
 
-module.exports = { marquer, noter, tourFiche };
+// L'interface ne fournit jamais un chemin ni une espèce absente du carnet.
+function journalZones(id, action, cle, espece, niveau) {
+  const c = session.courante();
+  const l = lecture;
+  if (!c || c.run !== id || c.pid !== l?.pid || !l?.journal || !l.cartes?.size)
+    throw new Souci("Carte indisponible. Reprends la partie quelques secondes puis réessaie.");
+  const { prises } = l.journal;
+  if (action) {
+    if (action === "actif" && typeof cle === "boolean") {
+      l.journal.actif = cle;
+      l.zone = {};
+    } else if (l.cartes.has(cle) && l.journal.actif) {
+      if (action === "libre") prises.delete(cle);
+      else if (action === "rate") prises.set(cle, { etat: "rate" });
+      else if (action === "pris" && Number.isInteger(espece) && l.lieux[cle]?.[espece]?.includes(niveau))
+        prises.set(cle, { etat: "pris", espece, niveau });
+      else throw new Souci("Action inconnue.");
+    } else throw new Souci("Action inconnue.");
+    zones.enregistrer(l.fichierZones, l.journal);
+  }
+  const pokemon = (espece) => suivi.nomDe({ espece }, l.donnees) || "n° " + espece;
+  return {
+    actif: l.journal.actif,
+    zones: [...l.cartes].map(([cle, paire]) => {
+      const prise = prises.get(cle);
+      return {
+        cle,
+        nom: zones.nom(paire),
+        ici: l.lieu?.[0] === cle,
+        etat: prise?.etat,
+        statut: zones.statut(prise, l.donnees),
+        niveau: prise?.niveau,
+        vus: Object.entries(l.lieux[cle] ?? {}).flatMap(([id, niveaux]) =>
+          niveaux.map((niveau) => ({ espece: Number(id), nom: pokemon(id), niveau })),
+        ),
+        disponibles: [...(l.disponibles.get(cle) ?? [])].map(pokemon),
+      };
+    }),
+  };
+}
+
+module.exports = { marquer, noter, tourFiche, journalZones };

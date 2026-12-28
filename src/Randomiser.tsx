@@ -21,7 +21,7 @@ import { EntrerCode, MontrerCode, type Partage } from "./Codes";
 
 const FOURNIS = [
   { id: "leger", nom: "Léger", aide: "Rencontres au hasard" },
-  { id: "nuzlocke", nom: "Nuzlocke", aide: "Limites de niveau, mode strict" },
+  { id: "nuzlocke", nom: "Nuzlocke", aide: "Une capture par zone, limites de niveau, mode strict" },
   { id: "hardcore", nom: "Hardcore", aide: "Dresseurs +30 %" },
   { id: "chaos", nom: "Chaos", aide: "Tout au hasard" },
 ].map((p) => ({ ...p, options: PREREGLAGES[p.id] }));

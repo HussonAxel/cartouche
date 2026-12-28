@@ -34,7 +34,7 @@ const {
 } = require("./parties.cjs");
 const { reglerGraphismes } = require("./graphismes.cjs");
 const { morts, boss, soins, soinPlus } = require("./compteurs.cjs");
-const { marquer, noter } = require("./fiche.cjs");
+const { marquer, noter, journalZones } = require("./fiche.cjs");
 const cadre = require("../lib/cadre.cjs");
 const ordre = require("../lib/ordre.cjs");
 const {
@@ -117,6 +117,7 @@ const actions = {
   boss,
   batimentsOrigine,
   relancer,
+  journalZones,
   marquer,
   noter,
   /** Écrire dans la fiche demande le clavier : le jeu le reprend quand c'est fini. */
