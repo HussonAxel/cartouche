@@ -4,6 +4,11 @@ const fs = require("fs");
 const path = require("path");
 if (!process.env.CARTOUCHE_DATA_DIR) throw new Error("CARTOUCHE_DATA_DIR est obligatoire pour les essais.");
 const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
+const texteSur = (valeur) => {
+  const hex = Buffer.from(String(valeur ?? ""), "utf8").toString("hex");
+  if (!/^([0-9a-f]{2})*$/.test(hex)) throw new Error("Texte d'essai invalide.");
+  return `new TextDecoder().decode(Uint8Array.from("${hex}".match(/../g) ?? [], (paire) => Number.parseInt(paire, 16)))`;
+};
 
 (async () => {
   const exe = process.env.CARTOUCHE_EXE; // pour essayer la version installée
@@ -24,8 +29,17 @@ const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
   let n = 0;
   const att = new Map();
   ws.onmessage = (m) => {
-    const d = JSON.parse(m.data);
-    att.get(d.id)?.(d.result ?? d);
+    let d;
+    try {
+      d = JSON.parse(m.data);
+    } catch {
+      return;
+    }
+    const id = d?.id;
+    if (!Number.isInteger(id) || !att.has(id)) return;
+    const suite = att.get(id);
+    att.delete(id);
+    if (typeof suite === "function") suite(d.result ?? d);
   };
   const cdp = (method, params = {}) =>
     new Promise((r) => {
@@ -39,7 +53,7 @@ const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
   };
   const cliquer = (t) =>
     js(
-      `(()=>{const b=[...document.querySelectorAll('dialog[open] button, button')].find(b=>b.textContent.trim().startsWith(${JSON.stringify(t)})&&!b.disabled); if(!b) throw new Error('Bouton absent : '+${JSON.stringify(t)}); b.click()})()`,
+      `(()=>{const t=${texteSur(t)};const b=[...document.querySelectorAll("dialog[open] button, button")].find((b)=>b.textContent.trim().startsWith(t)&&!b.disabled);if(!b)throw new Error("Bouton absent");b.click()})()`,
     );
   const image = async (f) =>
     fs.writeFileSync(f, Buffer.from((await cdp("Page.captureScreenshot", { format: "png" })).data, "base64"));

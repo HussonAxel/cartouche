@@ -34,6 +34,12 @@
   "dependencies": {
     "koffi": "^3.5.1"
   },
+  "overrides": {
+    "tar": "8.2.4",
+    "node-gyp": "13.2.0",
+    "minimatch@^9": "11.0.33",
+    "minimatch@^10": "11.0.33"
+  },
   "allowScripts": {
     "electron@45.8.2": true,
     "koffi@3.5.1": true

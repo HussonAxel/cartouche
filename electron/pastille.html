@@ -133,15 +133,62 @@
   <script>
     const q = new URLSearchParams(location.search);
     const carte = document.getElementById("t");
-    carte.className = q.get("theme");
-    const zone = JSON.parse(q.get("resume") || "null");
+    const themes = new Set(["nuit", "console", "pixel"]);
+    const jeux = new Set([
+      "x",
+      "y",
+      "rubis-omega",
+      "saphir-alpha",
+      "soleil",
+      "lune",
+      "ultra-soleil",
+      "ultra-lune",
+      "diamant",
+      "perle",
+      "platine",
+      "heartgold",
+      "soulsilver",
+      "noir",
+      "blanc",
+      "noir2",
+      "blanc2",
+    ]);
+    const theme = q.get("theme");
+    carte.className = themes.has(theme) ? theme : "nuit";
+    let zone = null;
+    try {
+      zone = JSON.parse(q.get("resume") || "null");
+    } catch {
+      zone = null;
+    }
     function ajouter(parent, balise, texte = "") {
       const element = document.createElement(balise);
-      element.textContent = texte;
+      element.textContent = texte == null ? "" : String(texte);
       parent.append(element);
       return element;
     }
-    if (!zone) carte.textContent = q.get("texte");
+    function adressePortrait(image) {
+      if (typeof image !== "string") return "";
+      for (const jeu of jeux) {
+        const debut = "etat://modele/" + jeu + "/";
+        if (!image.startsWith(debut)) continue;
+        const parties = /^(\d+)-(\d+)-(\d+)-(\d+)-2d$/.exec(image.slice(debut.length));
+        if (!parties) return "";
+        return (
+          debut +
+          Number(parties[1]) +
+          "-" +
+          Number(parties[2]) +
+          "-" +
+          Number(parties[3]) +
+          "-" +
+          Number(parties[4]) +
+          "-2d"
+        );
+      }
+      return "";
+    }
+    if (!zone) carte.textContent = q.get("texte") || "";
     else {
       carte.classList.add("zone");
       const entete = ajouter(carte, "header");
@@ -149,7 +196,7 @@
       ajouter(entete, "small", zone.bilan);
       ajouter(carte, "p", zone.rappel);
       const ligne = ajouter(carte, "section");
-      for (const p of zone.portraits) {
+      for (const p of zone.portraits || []) {
         const casePokemon = ajouter(ligne, "figure");
         if (p.capture) casePokemon.className = "pris";
         const cadre = ajouter(casePokemon, "span");
@@ -159,10 +206,11 @@
         image.onerror = () => {
           cadre.textContent = "?";
         };
-        image.src = p.image;
+        const src = adressePortrait(p.image);
+        if (src) image.src = src;
         ajouter(casePokemon, "figcaption", p.nom || "???");
       }
-      if (zone.autres) ajouter(ligne, "strong", "+" + zone.autres);
+      if (zone.autres) ajouter(ligne, "strong", "+" + Number(zone.autres));
     }
   </script>
 </html>
